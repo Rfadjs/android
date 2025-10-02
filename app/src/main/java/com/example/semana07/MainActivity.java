@@ -38,7 +38,7 @@ public class MainActivity extends AppCompatActivity {
         Button btnDescargar = findViewById(R.id.btnDescargar);
         mImageView = findViewById(R.id.mImageView);
         tvSensor = findViewById(R.id.tvSensor);
-// av
+// ava
         btnDescargar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
