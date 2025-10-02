@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -43,7 +42,22 @@ public class MainActivity extends AppCompatActivity {
         btnDescargar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new DownloadImageTask().execute("https://developer.android.com/images/brand/Android_Robot.png");
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        final Bitmap bitmap = loadImageFromNetwork("https://tecolotito.elsiglodetorreon.com.mx/i/2023/02/1652211.jpeg");
+                        mImageView.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (bitmap != null) {
+                                    mImageView.setImageBitmap(bitmap);
+                                } else {
+                                    Toast.makeText(MainActivity.this, "No se pudo descargar la imagen", Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        });
+                    }
+                }).start();
             }
         });
 
@@ -72,32 +86,21 @@ public class MainActivity extends AppCompatActivity {
         };
     }
 
-    private class DownloadImageTask extends AsyncTask<String, Void, Bitmap> {
-        @Override
-        protected Bitmap doInBackground(String... urls) {
-            String urlDisplay = urls[0];
-            Bitmap bitmap = null;
-            try {
-                URL url = new URL(urlDisplay);
-                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-                connection.setDoInput(true);
-                connection.connect();
-                InputStream input = connection.getInputStream();
-                bitmap = BitmapFactory.decodeStream(input);
-            } catch (Exception e) {
-                Log.e("Error", "Error descargando imagen: " + e.getMessage());
-            }
-            return bitmap;
+    private Bitmap loadImageFromNetwork(String urlString) {
+        Bitmap bitmap = null;
+        try {
+            URL url = new URL(urlString);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setDoInput(true);
+            connection.connect();
+            InputStream input = connection.getInputStream();
+            bitmap = BitmapFactory.decodeStream(input);
+            input.close();
+        } catch (Exception e) {
+            Log.e("Error", "Error descargando imagen", e);
         }
 
-        @Override
-        protected void onPostExecute(Bitmap result) {
-            if (result != null) {
-                mImageView.setImageBitmap(result);
-            } else {
-                Toast.makeText(MainActivity.this, "No se pudo descargar la imagen", Toast.LENGTH_SHORT).show();
-            }
-        }
+        return bitmap;
     }
 
     @Override
